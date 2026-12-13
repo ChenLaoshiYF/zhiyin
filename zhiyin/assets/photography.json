@@ -1,0 +1,80 @@
+[
+  {
+    "asset": "home",
+    "id": "px_12361273",
+    "title": "索契 · 远处雪峰",
+    "ru": "Снежные вершины Сочи",
+    "work": "Pexels 12361273",
+    "author": "Pexels 摄影作品 12361273",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "url": "https://www.pexels.com/photo/12361273/",
+    "originalWidth": 3600,
+    "originalHeight": 4800
+  },
+  {
+    "asset": "captions",
+    "id": "px_7445218",
+    "title": "西伯利亚 · 雪山冻河",
+    "ru": "Сибирь зимой",
+    "work": "Pexels 7445218",
+    "author": "Pexels 摄影作品 7445218",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "url": "https://www.pexels.com/photo/7445218/",
+    "originalWidth": 3600,
+    "originalHeight": 7674
+  },
+  {
+    "asset": "records",
+    "id": "px_12336336",
+    "title": "阿尔泰 · 楚亚河口",
+    "ru": "Чуйозы",
+    "work": "Pexels 12336336",
+    "author": "Pexels 摄影作品 12336336",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "url": "https://www.pexels.com/photo/12336336/",
+    "originalWidth": 3448,
+    "originalHeight": 4592
+  },
+  {
+    "asset": "search",
+    "id": "volcano_coast",
+    "title": "堪察加 · 科里亚克火山",
+    "ru": "Корякская сопка",
+    "work": "Pexels 8922559",
+    "author": "Julia Volk",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "url": "https://www.pexels.com/photo/8922559/",
+    "originalWidth": 3800,
+    "originalHeight": 2533
+  },
+  {
+    "asset": "settings",
+    "id": "altai_mist",
+    "title": "阿尔泰 · 雾中河谷",
+    "ru": "Алтай",
+    "work": "Pexels 8974343",
+    "author": "Александр Доровских",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "url": "https://www.pexels.com/photo/8974343/",
+    "originalWidth": 3024,
+    "originalHeight": 4032
+  },
+  {
+    "asset": "hero",
+    "id": "px_8784370",
+    "title": "贝加尔湖 · 冰晶日落",
+    "ru": "Лёд Байкала",
+    "work": "Pexels 8784370",
+    "author": "Sergey Pesterev",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "url": "https://www.pexels.com/photo/8784370/",
+    "originalWidth": 3600,
+    "originalHeight": 2403
+  }
+]

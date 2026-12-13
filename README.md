@@ -1,128 +1,58 @@
-# 纸音 · 俄汉同传（电脑端）
+# 纸音 2.1 · Windows 俄汉同传
 
-> 纸音（Zhiyin），谐音「知音」：老师的俄语透过半透明的字幕纸窗，实时变成你眼前的中文。
+纸音是 Windows 上的俄汉听译软件。它可以监听系统播放的声音，也可以打开音视频文件。双语字幕支持悬浮显示，同传文稿可以在本机搜索并导出为 Markdown。
 
-俄罗斯老师的网课，讲着讲着就讲到一个没学过的词。低头查词典？抬头老师已经翻页了。截图慢慢翻译？等翻完下一个知识点都过了。
+[下载 Windows x64 版](https://github.com/ChenLaoshiYF/zhiyin/releases/latest) · [词汐](https://github.com/ChenLaoshiYF/Slovo)
 
-纸音就是干这个的——它把系统里老师的声音抓下来，识别成俄语，翻成中文，一行行浮在屏幕角落。你不用打断节奏，眼睛扫过去就懂了。在 RTX 5070 Laptop（16GB 内存）上实测通过，GPU 加速识别 + 本地草稿毫秒级出字。
+## 2.1 的变化
 
-[下载纸音源码包](https://github.com/ChenLaoshiYF/zhiyin/releases/latest) · [词汐安卓版 · 背俄语单词](https://github.com/ChenLaoshiYF/Slovo/releases/latest)
-
-## 原理
-
-```
-系统音频 (WASAPI Loopback) → faster-whisper 识别 → 本地 NLLB 草稿(毫秒级) → DeepSeek 修正 → 悬浮字幕
-```
-
-- **音频采集**：WASAPI Loopback 抓系统输出（自动匹配默认扬声器），不依赖麦克风/虚拟声卡，兼容 Zoom、腾讯会议、俄语网课平台
-- **俄语识别**：faster-whisper large-v3-turbo，GPU float16，按静音切句 + 碎片自动合并（一句话不会被切成碎片）
-- **混合翻译（默认）**：本地 NLLB-600M 毫秒级出草稿 → DeepSeek 云端修正润色，术语表 + 近期译文上下文保证术语一致
-- **字幕窗**（Hanako 暖纸风格）：俄汉同行对照、句句紧凑、长句自动换行不出框、滚动历史、穿透模式（内容区穿透、按钮区永远可点）
-- **课堂记录**：自动存 Markdown 双语笔记（exe 旁「文稿」文件夹）
-
-## 技术选型
-
-| 环节 | 方案 | 说明 |
-|------|------|------|
-| 音频捕获 | WASAPI Loopback（soundcard） | 抓系统输出，不依赖麦克风/虚拟声卡 |
-| 语音识别 | faster-whisper large-v3-turbo | GPU float16，RTX 50 系实测 |
-| 本地翻译 | NLLB-200 distilled 600M | 毫秒级草稿，完全离线 |
-| 云端修正 | DeepSeek（OpenAI 兼容） | 术语表 + 上下文润色 |
-| 字幕 UI | PyQt6 无边框置顶窗 | 穿透模式 + 可缩放 |
-| 打包 | PyInstaller onedir | 双击即玩，无 Python 依赖 |
-
-## 性能基准（RTX 5070 Laptop 实测）
-
-| 指标 | 数值 |
-|------|------|
-| 首句出字延迟 | < 1.5s（GPU 识别） |
-| 本地草稿翻译 | 毫秒级（NLLB-600M） |
-| 云端修正延迟 | 1-4s（可关，失败自动回退草稿） |
-| 切句粒度 | 静音 1.2s 出句，最长 12s 兜底 |
-| 显存占用 | ~2.5GB（识别 + 翻译） |
-| 首次启动 | 20-30s（加载模型） |
-
-## 与同类工具的差异
-
-相比同类的实时语音翻译工具（如 Sokuji、My Translator、real_time_speech_translator），纸音专注 **俄→中网课场景**：
-
-- **俄罗斯老师专属**：术语表内置物理课专有名词（欧姆定律、电阻、电压等），针对理工科网课优化
-- **真实人声优先**：混合翻译用本地 NLLB 保底 + 云端修正，准确与速度兼得
-- **零配置双击即玩**：打包 exe 免 Python 环境，比 Electron 类工具更轻
+- 识别和离线翻译可共用 NVIDIA GPU。程序会查找本机 Ollama 的 CUDA 12 目录和 Python 环境中的 cuDNN。自动模式遇到不兼容的显卡环境时切回 CPU。
+- 实时监听在 GPU 可用时先给出可修订的短段预览。预览只在本地翻译和混合模式显示。确认后的句子进入文稿。
+- 离线翻译对四个候选结果按模型分数和数字一致性排序。术语表可给识别提供提示。API 精译可参考前面三句，并对数字变化做检查。
+- 悬浮窗上方左右箭头回看前后句，波形键返回实时位置。主窗口关闭时可选保留字幕、全部退出或取消。保留字幕后，从系统托盘重新打开纸音。
+- 本地设置可能包含明文 API 密钥。启用远程翻译会将原文和相关上下文发送给选定服务。默认使用离线翻译。
 
 ## 使用
 
-**打包版（推荐）**：双击 `dist\俄汉同传\俄汉同传.exe`
+1. 双击 Windows 应用目录中的 `纸音.exe`。保留同目录的 `_internal` 文件夹。
+2. 点击「同传 → 开始同传」，状态显示输出设备后播放俄语音频。处理本地音视频可用「打开音频」。
+3. 在「字幕」中查看本轮历史。悬浮字幕支持拖动、缩放、暂停、复位和鼠标穿透。用 `Ctrl+Shift+T` 切换穿透。
+4. 在「文稿」中打开记录，在「搜索」中输入俄语原文或中文译文，在「我的」中调整设置。
 
-**开发版**：双击 **`启动俄汉同传.vbs`**
+「我的 → 导入旧版设置」可以从旧 `config.json` 读取设备、翻译方式、术语、字幕样式和自定义文稿目录。2.1 的设置和 SQLite 索引存放在 `%LOCALAPPDATA%\Zhiyin2`。
 
-1. 启动器里选翻译后端（四选一）：
-   - **本地**（默认，混合模式）：本地 NLLB 毫秒级草稿 + 可选云端修正
-   - **云端 API**：DeepSeek 等 OpenAI 兼容接口，点「检测模型」自动列出模型
-   - **本地 Ollama**：免费不联网，需先装 Ollama
-   - **极速**：专用翻译 API（百度/MyMemory）
-2. 调字幕样式：俄文字号（小/标准/大/特大/最大）、底衬深浅（实时预览）
-3. 课堂记录：勾选保存，可直接输入路径或选文件夹
-4. 点「开始同传」
+## 运行和构建
 
-**字幕窗**：
-- 右上角四键：**暂停**（真正暂停识别翻译）/ **交互**（切换穿透）/ **复位**（回底部居中）/ **退出**
-- 右下角拖拽缩放；顶栏空白区拖动位置；任何尺寸下至少显示一行文字
-- 穿透模式：内容区鼠标穿过（不挡课件），按钮区仍可点
-- 全局热键 Ctrl+Shift+T：穿透/交互快速切换
+需要 64 位 Windows、Python 3.12 或更新版本。Windows 压缩包包含应用运行环境，模型权重和 NVIDIA 运行库需要另行准备。首次使用请按下方说明准备模型。
 
-**关闭方式**：字幕窗「退出」键 / Alt+F4 / 系统托盘图标「退出全部」/ 命令行 `python main.py --stop`
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python main.py
+.\.venv\Scripts\python -m pip install pyinstaller
+.\.venv\Scripts\python -m PyInstaller zhiyin.spec
+```
 
-单实例保护：重复启动会被拒绝；找不到字幕窗时右键托盘选「显示字幕」。
+换机后，把识别权重放入 `models/faster-whisper-large-v3-turbo`，把 CTranslate2 INT8 翻译权重放入 `models/nllb-200-int8`，或者在「我的」里选这两处目录。在源码目录下，可在独立的模型准备环境安装 `ctranslate2 transformers torch`，运行 `python tools/prepare_models.py --legacy "旧版的 models 目录"`。省略 `--legacy` 会从 Hugging Face 下载模型。选择 CUDA 推理时，系统还须有与 CTranslate2 构建匹配的 NVIDIA 运行库。
 
-首次启动加载模型约 20-30 秒（GPU）；之后即开即用。启动失败看同目录 `log.txt`。
+## 实现
 
-## 配置（config.json）
+- Windows WASAPI Loopback 和文件转码共用 16 kHz PCM 通道。Silero 对 32 ms 帧做语音检测，在近静音处切分连续讲话，并保留语音前的短缓冲。
+- 采集、识别和翻译独立运行。字幕先展示俄语原文，译文按句更新同一条字幕。暂停系统采集时丢弃尚未发布的旧段落，结束时完成已入队段落。
+- ASR 继续使用可兼容旧权重的 Whisper Large-v3 Turbo。NLLB 600M 权重转换为 CTranslate2 INT8，翻译运行时无需 PyTorch。选用本机 Ollama 或远程 API 精译时，先展示离线初译，再更新译文。
+- SQLite 按句写入，结束时生成带时间戳的 Markdown 文件。应用下次启动时会尝试补导出上次未完成的文稿。
+- 桌面工作区使用 Qt Quick，采用侧栏、风景主卡和居中双语字幕。新 Logo 为纸页折角和声音波形。照片署名及许可见 `zhiyin/assets/photography.json`。
 
-| 字段 | 说明 |
-|---|---|
-| `asr.model` | 识别模型目录，默认 `models/faster-whisper-large-v3-turbo`，可改到外置盘 |
-| `asr.compute_type` | **`float16`（RTX 50 系必选，Blackwell 上 int8 会报 cuBLAS NOT_SUPPORTED）** |
-| `translate.backend` | `hybrid`（默认）/ `cloud` / `local` / `fast` |
-| `translate.local_model` | 本地 NLLB 模型目录，默认 `models/nllb-200-distilled-600M` |
-| `translate.refine` | 云端修正开关：本地草稿 + DeepSeek 润色（可单独关） |
-| `translate.cloud.*` | 云端 API：provider / base_url / api_key / model（DeepSeek 已配好） |
-| `save_transcript` | 是否保存双语文稿 |
-| `transcript_dir` | 文稿保存目录，默认 exe 旁 `文稿\`（Markdown，可进 Obsidian） |
-| `glossary` | 术语表（俄→中），注入翻译保证专名术语准确 |
-| `audio.loopback_device` | `auto` 自动匹配默认扬声器，可填设备名关键字 |
-| `ui.*` | 字号、透明度、窗口宽度、点击穿透 |
+接口参考可查 [PyAudioWPatch 的 WASAPI 示例](https://github.com/s0d3s/PyAudioWPatch/blob/master/examples/pawp_record_wasapi_loopback.py) 和 [CTranslate2 的 NLLB 指南](https://opennmt.net/CTranslate2/guides/transformers#nllb)。
 
-### 翻译后端说明
+## 延迟和译文检查
 
-1. **本地（hybrid，默认）**：NLLB-600M 本地毫秒级草稿 → DeepSeek 云端修正。快且准，推荐
-2. **云端 API**：直接 DeepSeek 翻译，质量最高，延迟约 1-4 秒/句
-3. **本地 Ollama**：免费不联网，质量取决于本地模型
-4. **极速**：专用翻译 API，最快但质量一般
+在 RTX 5070 Laptop 上，以相同的 12 条俄语合成短句依次运行两个版本。排除第一条冷启动，旧版 CPU 识别加离线翻译的中位耗时为 12 611 ms，新版 GPU 为 377 ms。新版识别与翻译各自的中位耗时为 255 ms 和 135 ms。测量从已解码的音频进入识别开始，到首版中文返回为止。硬件路径同时发生了变化。该数据不含语音时长、切分、排队和界面刷新。状态栏另显示最近一个确认片段从入队到初译完成的实际耗时。
 
-## 网络说明
+本轮检查覆盖矩阵行列式、导体电阻和俄语数量词等。样本用于调整规则，无法给出独立测试集准确率。日常问候和长句仍可能误译或遗漏信息，建议结合俄语原文复核。
 
-- 识别模型已下载到 `models/`（faster-whisper 约 1.6GB + NLLB 约 2.4GB）
-- DeepSeek API 走官方接口；Ollama 走本机 11434
-- 模型文件可整体迁移到外置盘，改 config 里的路径即可
+## 技术参考
 
-## 已知限制
-
-- V1 只做听译（俄→中单向），不做反向互动
-- 云端修正延迟约 1-4 秒；本地草稿毫秒级（修正失败自动回退草稿）
-- 识别按静音切句：停顿 1.2 秒以上出句，连续不停顿最长 12 秒兜底切分
-- 测试时其他程序的声音会被一起采集（WASAPI 抓整个系统输出），上课时只开网课即可
-
-## 系列项目
-
-纸音是 [ChenLaoshiYF](https://github.com/ChenLaoshiYF) 系列开源项目之一：
-
-- [**yunleng 云棱**](https://github.com/ChenLaoshiYF/yunleng)：摄像头视觉 MCP Server，给 AI Agent 装上眼睛
-- [**mcpguard 明棱**](https://github.com/ChenLaoshiYF/mcpguard)：AI Agent 安全扫描器，检测 MCP 工具投毒
-- [**chening 陈棱**](https://github.com/ChenLaoshiYF/chening)：国赛数模 AI 技能包
-
-## 测试
-
-- `test_ui.py`：16 项 UI/链路功能回归（含穿透按钮区可点、暂停回调）
-- `test_audio\real\`：12 段 B站真实俄语新闻人声，用于端到端验证
-- `e2e_shot.ps1`：真实人声全链路测试 + 字幕窗截图
+- [Whisper-Streaming](https://github.com/ufal/whisper_streaming) 与 [SimulStreaming](https://github.com/ufal/SimulStreaming) 提供了流式确认策略的参考。本项目使用定时预览和停顿定稿。
+- [faster-whisper](https://github.com/SYSTRAN/faster-whisper) 与 [CTranslate2 解码选项](https://opennmt.net/CTranslate2/decoding.html)。
+- [NLLB 模型说明和使用条件](https://huggingface.co/facebook/nllb-200-distilled-600M)。模型单独取得，项目的 MIT 许可适用于自有源码。
